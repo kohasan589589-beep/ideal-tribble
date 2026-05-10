@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>元素記号ゲームDX</title>
+
+<style>
+body{
+    margin:0;
+    font-family:sans-serif;
+    background:linear-gradient(135deg,#4facfe,#00f2fe);
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+
+.game-box{
+    max-width:650px;
+    margin:auto;
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(10px);
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 0 15px rgba(0,0,0,0.2);
+}
+
+h1{
+    margin-bottom:10px;
+}
+
+#question{
+    font-size:30px;
+    margin:30px 0;
+}
+
+input{
+    width:80%;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    font-size:18px;
+    text-align:center;
+}
+
+button{
+    margin:8px;
+    padding:12px 20px;
+    border:none;
+    border-radius:12px;
+    font-size:16px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.main-btn{
+    background:white;
+    color:#0077ff;
+}
+
+.shuffle-btn{
+    background:#ffcc00;
+}
+
+.reset-btn{
+    background:#ff6666;
+    color:white;
+}
+
+#result{
+    font-size:24px;
+    margin-top:20px;
+    min-height:40px;
+}
+
+#score{
+    font-size:20px;
+    margin-top:10px;
+}
+
+#history{
+    margin-top:20px;
+    text-align:left;
+    background:rgba(0,0,0,0.2);
+    padding:15px;
+    border-radius:15px;
+    max-height:200px;
+    overflow:auto;
+}
+
+.correct{
+    color:#7CFF7C;
+}
+
+.wrong{
+    color:#FFB3B3;
+}
+
+.watermark{
+    position:fixed;
+    right:15px;
+    bottom:10px;
+    font-size:16px;
+    color:rgba(255,255,255,0.7);
+    font-weight:bold;
+    letter-spacing:1px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game-box">
+
+<h1>⚛️ 元素記号ゲームDX ⚛️</h1>
+
+<p>
+元素番号・元素記号・元素名をランダム出題！
+</p>
+
+<div id="question">読み込み中...</div>
+
+<input type="text" id="answer" placeholder="答えを入力">
+
+<br>
+
+<button class="main-btn" onclick="checkAnswer()">
+答える
+</button>
+
+<button class="shuffle-btn" onclick="shuffleElements()">
+🔀 シャッフル
+</button>
+
+<button class="reset-btn" onclick="resetScore()">
+🗑 リセット
+</button>
+
+<div id="result"></div>
+
+<div id="score">
+正解: 0 / 0
+</div>
+
+<div id="history">
+<b>履歴</b><br>
+</div>
+
+</div>
+
+<div class="watermark">
+sudakohaku
+</div>
+
+<script>
+
+let elements = [
+    {number:1, symbol:"H", name:"水素", hira:"すいそ"},
+    {number:2, symbol:"He", name:"ヘリウム", hira:"へりうむ"},
+    {number:3, symbol:"Li", name:"リチウム", hira:"りちうむ"},
+    {number:4, symbol:"Be", name:"ベリリウム", hira:"べりりうむ"},
+    {number:5, symbol:"B", name:"ホウ素", hira:"ほうそ"},
+    {number:6, symbol:"C", name:"炭素", hira:"たんそ"},
+    {number:7, symbol:"N", name:"窒素", hira:"ちっそ"},
+    {number:8, symbol:"O", name:"酸素", hira:"さんそ"},
+    {number:9, symbol:"F", name:"フッ素", hira:"ふっそ"},
+    {number:10, symbol:"Ne", name:"ネオン", hira:"ねおん"},
+    {number:11, symbol:"Na", name:"ナトリウム", hira:"なとりうむ"},
+    {number:12, symbol:"Mg", name:"マグネシウム", hira:"まぐねしうむ"},
+    {number:13, symbol:"Al", name:"アルミニウム", hira:"あるみにうむ"},
+    {number:14, symbol:"Si", name:"ケイ素", hira:"けいそ"},
+    {number:15, symbol:"P", name:"リン", hira:"りん"},
+    {number:16, symbol:"S", name:"硫黄", hira:"いおう"},
+    {number:17, symbol:"Cl", name:"塩素", hira:"えんそ"},
+    {number:18, symbol:"Ar", name:"アルゴン", hira:"あるごん"},
+    {number:19, symbol:"K", name:"カリウム", hira:"かりうむ"},
+    {number:20, symbol:"Ca", name:"カルシウム", hira:"かるしうむ"}
+];
+
+let current;
+let currentAnswer;
+
+let correct = 0;
+let total = 0;
+
+function shuffleElements(){
+
+    for(let i = elements.length -1; i>0; i--){
+
+        const j = Math.floor(Math.random()*(i+1));
+
+        [elements[i],elements[j]] =
+        [elements[j],elements[i]];
+    }
+
+    document.getElementById("result").innerHTML =
+    "🔀 シャッフルしました！";
+
+    newQuestion();
+}
+
+function newQuestion(){
+
+    current =
+    elements[Math.floor(Math.random()*elements.length)];
+
+    const types = ["number","symbol","name"];
+
+    const type =
+    types[Math.floor(Math.random()*types.length)];
+
+    if(type === "number"){
+
+        document.getElementById("question").innerHTML =
+        `元素番号 <b>${current.number}</b> の元素名は？`;
+
+        currentAnswer = current.name;
+    }
+
+    if(type === "symbol"){
+
+        document.getElementById("question").innerHTML =
+        `元素記号 <b>${current.symbol}</b> の元素名は？`;
+
+        currentAnswer = current.name;
+    }
+
+    if(type === "name"){
+
+        document.getElementById("question").innerHTML =
+        `「${current.name}」 の元素記号は？`;
+
+        currentAnswer = current.symbol;
+    }
+
+    document.getElementById("answer").value = "";
+}
+
+function checkAnswer(){
+
+    const ans =
+    document.getElementById("answer")
+    .value
+    .trim()
+    .toLowerCase();
+
+    total++;
+
+    let isCorrect = false;
+
+    if(currentAnswer.toLowerCase() === ans){
+        isCorrect = true;
+    }
+
+    if(ans === current.name.toLowerCase()){
+        isCorrect = true;
+    }
+
+    if(ans === current.hira.toLowerCase()){
+        isCorrect = true;
+    }
+
+    if(isCorrect){
+
+        correct++;
+
+        if(ans === current.hira.toLowerCase()
+        && current.hira !== current.name){
+
+            document.getElementById("result")
+            .innerHTML =
+            `⭕ 正解！<br>
+            「${current.name}」って書くよ！`;
+
+        }else{
+
+            document.getElementById("result")
+            .innerHTML =
+            "⭕ 正解！";
+        }
+
+        addHistory(true, ans);
+
+    }else{
+
+        document.getElementById("result")
+        .innerHTML =
+        `❌ 不正解！ 正解は ${currentAnswer}`;
+
+        addHistory(false, ans);
+    }
+
+    updateScore();
+
+    setTimeout(newQuestion,1200);
+}
+
+function updateScore(){
+
+    document.getElementById("score").innerHTML =
+    `正解: ${correct} / ${total}`;
+}
+
+function resetScore(){
+
+    correct = 0;
+    total = 0;
+
+    updateScore();
+
+    document.getElementById("history").innerHTML =
+    "<b>履歴</b><br>";
+
+    document.getElementById("result").innerHTML =
+    "🗑 スコアをリセットしました";
+}
+
+function addHistory(isCorrect, ans){
+
+    const history =
+    document.getElementById("history");
+
+    const div = document.createElement("div");
+
+    if(isCorrect){
+
+        div.innerHTML =
+        `<span class="correct">
+        ⭕ ${ans}
+        </span>`;
+
+    }else{
+
+        div.innerHTML =
+        `<span class="wrong">
+        ❌ ${ans}
+        → ${currentAnswer}
+        </span>`;
+    }
+
+    history.appendChild(div);
+
+    history.scrollTop = history.scrollHeight;
+}
+
+document.getElementById("answer")
+.addEventListener("keydown",function(e){
+
+    if(e.key === "Enter"){
+        checkAnswer();
+    }
+});
+
+newQuestion();
+
+</script>
+
+</body>
+</html>
